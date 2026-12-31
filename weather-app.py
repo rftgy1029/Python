@@ -1,10 +1,18 @@
+import os
+from pathlib import Path
+
 import requests
+from dotenv import load_dotenv
 from datetime import datetime, timedelta
 
 def get_aws_data():
     # 1. API URL 및 설정 값 정의
     url = "https://apihub.kma.go.kr/api/typ01/cgi-bin/url/nph-aws2_min"
-    AUTH_KEY = "blE3_YUlTT2RN_2FJZ091Q"
+    load_dotenv(Path(__file__).with_name(".env"))
+    AUTH_KEY = os.getenv("KMA_API_KEY", "").strip()
+    if not AUTH_KEY:
+        print("KMA_API_KEY 환경변수를 설정해주세요. (.env.example 참고)")
+        return
     STN_ID = "133"
     
     # 2. 현재 시각에서 3분을 뺀 시각 구하기 (실시간 데이터 적재 지연 고려)
@@ -48,7 +56,7 @@ def get_aws_data():
             print(f" API 호출 실패 (Status Code: {response.status_code})")
             
     except Exception as e:
-        print(f"에러 발생: {e}")
+        print(f"에러 발생: {type(e).__name__}")
 
 if __name__ == "__main__":
     get_aws_data()
